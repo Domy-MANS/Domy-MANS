@@ -290,10 +290,12 @@ def badge(slug, label, w, x, y, s):
     )
 
 
-def header_card(tag, w, h, x, bar_y, name_y, name_size, lines, line_size, line_gap, focus_y, focus_size, row_top, badge_y, s):
+def header_card(tag, w, h, x, bar_y, name_y, name_size, lines, line_size, line_gap, focus_y, focus_size, row_top, badge_x, badge_y, s):
     """The header is cut like a card with a button: GitHub allows one link per image, so the
     badge row is sliced into one linked image per badge. Each badge slice also takes the gap
-    before it. The row runs to the bottom of the card, since a short row would leave a gap."""
+    before it. The row runs to the bottom of the card, since a short row would leave a gap.
+    On desktop the badges sit at the right and the row starts in the top margin, so no cut
+    runs through the text; the left slice holds all of it."""
     tagline = "".join(
         f'<text x="{x}" y="{lines[0][1] + i * line_gap}" class="sans" font-size="{line_size}" fill="{MUTED}">{t}</text>'
         for i, (t, _) in enumerate(lines)
@@ -303,7 +305,7 @@ def header_card(tag, w, h, x, bar_y, name_y, name_size, lines, line_size, line_g
 <text x="{x - 3}" y="{name_y}" class="sans" font-size="{name_size}" font-weight="700" fill="{TEXT}" letter-spacing="-1">Domy Yu</text>
 {tagline}
 <text x="{x}" y="{focus_y}" class="mono" font-size="{focus_size}" fill="{GREY}">vision / automation / embedded / full-stack</text>"""
-    edges, bx = [0, x], x
+    edges, bx = [0, badge_x], badge_x
     for i, (slug, label, bw) in enumerate(CONTACTS):
         bx += BADGE_GAP * s if i else 0
         body += badge(slug, label, bw, bx, badge_y, s)
@@ -319,12 +321,14 @@ def header_card(tag, w, h, x, bar_y, name_y, name_size, lines, line_size, line_g
 
 
 def header():
-    header_card("", W, 310, 58, 52, 132, 68, [("Machines that see. Software that connects.", 176)], 25, 0, 210, 16, 224, 238, 1.25)
+    s = 1.25
+    badges_w = sum(c[2] for c in CONTACTS) * s + BADGE_GAP * s * (len(CONTACTS) - 1)
+    header_card("", W, 240, 58, 52, 132, 68, [("Machines that see. Software that connects.", 176)], 25, 0, 210, 16, 64, W - 58 - badges_w, 113, s)
 
 
 def header_mobile():
     lines = [("Machines that see.", 172), ("Software that connects.", 0)]
-    header_card("-mobile", 600, 376, 30, 40, 124, 76, lines, 29, 38, 258, 19, 280, 296, 1.5)
+    header_card("-mobile", 600, 376, 30, 40, 124, 76, lines, 29, 38, 258, 19, 280, 30, 296, 1.5)
 
 
 # ---------- insect-frass-vision ----------
