@@ -1,15 +1,6 @@
-<p align="center">
-  <picture>
-    <source media="(max-width: 900px)" srcset="assets/header-mobile.svg" />
-    <img src="assets/header.svg" width="100%" alt="Domy Yu: machines that see, software that connects." />
-  </picture>
-</p>
-
-<p align="center">
-  <a href="https://linkedin.com/in/zifang-yu-651156365"><img src="assets/contact-linkedin.svg" height="32" alt="LinkedIn" /></a>
-  <a href="https://www.youtube.com/@DomyYu"><img src="assets/contact-youtube.svg" height="32" alt="YouTube" /></a>
-  <a href="mailto:zifangyu@outlook.com"><img src="assets/contact-email.svg" height="32" alt="Email: zifangyu@outlook.com" /></a>
-</p>
+<div>
+<picture><source media="(max-width: 900px)" srcset="assets/header-top-mobile.svg" width="100%" /><img src="assets/header-top.svg" width="100%" alt="Domy Yu: machines that see, software that connects." /></picture><br><picture><source media="(max-width: 900px)" srcset="assets/header-left-mobile.svg" width="5%" /><img src="assets/header-left.svg" width="4.83%" align="top" alt="" /></picture><a href="https://linkedin.com/in/zifang-yu-651156365"><picture><source media="(max-width: 900px)" srcset="assets/header-linkedin-mobile.svg" width="29%" /><img src="assets/header-linkedin.svg" width="12.08%" align="top" alt="LinkedIn" /></picture></a><a href="https://www.youtube.com/@DomyYu"><picture><source media="(max-width: 900px)" srcset="assets/header-youtube-mobile.svg" width="30.5%" /><img src="assets/header-youtube.svg" width="12.71%" align="top" alt="YouTube" /></picture></a><a href="mailto:zifangyu@outlook.com"><picture><source media="(max-width: 900px)" srcset="assets/header-email-mobile.svg" width="26.5%" /><img src="assets/header-email.svg" width="11.04%" align="top" alt="Email: zifangyu@outlook.com" /></picture></a><picture><source media="(max-width: 900px)" srcset="assets/header-right-mobile.svg" width="9%" /><img src="assets/header-right.svg" width="59.34%" align="top" alt="" /></picture>
+</div>
 
 ## Projects
 
