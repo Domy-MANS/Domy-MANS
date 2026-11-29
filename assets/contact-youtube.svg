@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 112 32" width="224" height="64" role="img" aria-label="YouTube">
+<style>.sans{font-family:'Segoe UI',system-ui,-apple-system,'PingFang SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif}.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}</style>
+<rect x=".5" y=".5" width="111" height="31" rx="16.0" fill="#111723" stroke="#263041"/>
+<rect x="13" y="8" width="20" height="16" rx="4.5" fill="#eef2f8"/><path d="M20.5 12.5V19.5L26.5 16Z" fill="#111723"/>
+<text x="42" y="21" class="sans" font-size="14" font-weight="600" fill="#eef2f8">YouTube</text>
+</svg>

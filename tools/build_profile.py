@@ -319,6 +319,11 @@ def contact_badges():
         f'<path d="M15.5 10.5L23 16.5L30.5 10.5" fill="none" stroke="{TEXT}" stroke-width="1.8" stroke-linejoin="round"/>'
     )
     contact_badge("contact-linkedin.svg", "LinkedIn", linkedin, 116, "LinkedIn")
+    youtube = (
+        f'<rect x="13" y="8" width="20" height="16" rx="4.5" fill="{TEXT}"/>'
+        f'<path d="M20.5 12.5V19.5L26.5 16Z" fill="{PANEL}"/>'
+    )
+    contact_badge("contact-youtube.svg", "YouTube", youtube, 112, "YouTube")
     contact_badge("contact-email.svg", "Email", mail, 96, "Email")
 
 
