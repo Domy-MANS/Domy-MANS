@@ -5,6 +5,11 @@
   </picture>
 </p>
 
+<p align="center">
+  <a href="https://linkedin.com/in/zifang-yu-651156365"><img src="assets/contact-linkedin.svg" height="32" alt="LinkedIn" /></a>
+  <a href="mailto:zifangyu@outlook.com"><img src="assets/contact-email.svg" height="32" alt="Email: zifangyu@outlook.com" /></a>
+</p>
+
 I build systems that leave the screen and run on real machines, and products that help people feel less alone.
 
 ## Projects
