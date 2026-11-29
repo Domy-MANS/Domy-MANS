@@ -297,6 +297,31 @@ def header_mobile():
     (OUT / "assets/header-mobile.svg").write_text(svg, encoding="utf-8")
 
 
+def contact_badge(fname, label, icon, w, aria):
+    """A small dark pill for a contact link, drawn at 2x so it stays sharp."""
+    h = 32
+    svg = f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" width="{w * 2}" height="{h * 2}" role="img" aria-label="{aria}">
+{STYLE}
+<rect x=".5" y=".5" width="{w - 1}" height="{h - 1}" rx="{h / 2}" fill="{PANEL}" stroke="{LINE}"/>
+{icon}
+<text x="42" y="21" class="sans" font-size="14" font-weight="600" fill="{TEXT}">{label}</text>
+</svg>"""
+    (OUT / "assets" / fname).write_text(svg, encoding="utf-8")
+
+
+def contact_badges():
+    linkedin = (
+        f'<rect x="14" y="7" width="18" height="18" rx="3.5" fill="{TEXT}"/>'
+        f'<text x="23" y="21" text-anchor="middle" class="sans" font-size="13" font-weight="700" fill="{PANEL}">in</text>'
+    )
+    mail = (
+        f'<rect x="14" y="9" width="18" height="14" rx="2.5" fill="none" stroke="{TEXT}" stroke-width="1.8"/>'
+        f'<path d="M15.5 10.5L23 16.5L30.5 10.5" fill="none" stroke="{TEXT}" stroke-width="1.8" stroke-linejoin="round"/>'
+    )
+    contact_badge("contact-linkedin.svg", "LinkedIn", linkedin, 116, "LinkedIn")
+    contact_badge("contact-email.svg", "Email", mail, 96, "Email")
+
+
 # ---------- insect-frass-vision ----------
 def polyline_fracs(pts):
     seg = [math.dist(a, b) for a, b in zip(pts, pts[1:])]
@@ -1051,6 +1076,7 @@ def yoa_block():
 
 header()
 header_mobile()
+contact_badges()
 yoa_block()
 vision_block()
 balance_block()
