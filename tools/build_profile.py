@@ -267,64 +267,64 @@ def mobile_block(fname, title, subtitle, lines, chips, panel, brackets, accent, 
         write_rail(f"timeline-{rail}-mobile.svg", mw, mh, 24, 72, accent, None, phase)
 
 
-# ---------- header: plain, in the cards' style ----------
+# ---------- header: plain, in the cards' style, with the contact links inside ----------
 HEADER_LABEL = "Domy Yu: machines that see, software that connects."
+CONTACTS = [("linkedin", "LinkedIn", 116), ("youtube", "YouTube", 112), ("email", "Email", 96)]  # width at 32 tall
+BADGE_GAP = 10
 
 
-def header_svg(w, h, x, bar_y, name_y, name_size, lines, line_size, line_gap, focus_y, focus_size):
+def badge(slug, label, w, x, y, s):
+    """A dark pill, drawn 32 tall and scaled by s, with its top left at (x, y)."""
+    icon = {
+        "linkedin": f'<rect x="14" y="7" width="18" height="18" rx="3.5" fill="{TEXT}"/>'
+        f'<text x="23" y="21" text-anchor="middle" class="sans" font-size="13" font-weight="700" fill="{PANEL}">in</text>',
+        "youtube": f'<rect x="13" y="8" width="20" height="16" rx="4.5" fill="{TEXT}"/>'
+        f'<path d="M20.5 12.5V19.5L26.5 16Z" fill="{PANEL}"/>',
+        "email": f'<rect x="14" y="9" width="18" height="14" rx="2.5" fill="none" stroke="{TEXT}" stroke-width="1.8"/>'
+        f'<path d="M15.5 10.5L23 16.5L30.5 10.5" fill="none" stroke="{TEXT}" stroke-width="1.8" stroke-linejoin="round"/>',
+    }[slug]
+    return (
+        f'<g transform="translate({x:g} {y:g}) scale({s:g})">'
+        f'<rect x=".5" y=".5" width="{w - 1}" height="31" rx="16" fill="{PANEL}" stroke="{LINE}"/>{icon}'
+        f'<text x="42" y="21" class="sans" font-size="14" font-weight="600" fill="{TEXT}">{label}</text></g>'
+    )
+
+
+def header_card(tag, w, h, x, bar_y, name_y, name_size, lines, line_size, line_gap, focus_y, focus_size, row_top, badge_y, s):
+    """The header is cut like a card with a button: GitHub allows one link per image, so the
+    badge row is sliced into one linked image per badge. Each badge slice also takes the gap
+    before it. The row runs to the bottom of the card, since a short row would leave a gap."""
     tagline = "".join(
         f'<text x="{x}" y="{lines[0][1] + i * line_gap}" class="sans" font-size="{line_size}" fill="{MUTED}">{t}</text>'
         for i, (t, _) in enumerate(lines)
     )
-    return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" width="{w}" height="{h}" role="img" aria-label="{HEADER_LABEL}">
-{STYLE}
-<rect x=".5" y=".5" width="{w - 1}" height="{h - 1}" rx="14" fill="{BG}" stroke="{LINE}"/>
+    body = f"""<rect x=".5" y=".5" width="{w - 1}" height="{h - 1}" rx="14" fill="{BG}" stroke="{LINE}"/>
 <rect x="{x}" y="{bar_y}" width="52" height="5" rx="2.5" fill="{TEXT}"/>
 <text x="{x - 3}" y="{name_y}" class="sans" font-size="{name_size}" font-weight="700" fill="{TEXT}" letter-spacing="-1">Domy Yu</text>
 {tagline}
-<text x="{x}" y="{focus_y}" class="mono" font-size="{focus_size}" fill="{GREY}">vision / automation / embedded / full-stack</text>
-</svg>"""
+<text x="{x}" y="{focus_y}" class="mono" font-size="{focus_size}" fill="{GREY}">vision / automation / embedded / full-stack</text>"""
+    edges, bx = [0, x], x
+    for i, (slug, label, bw) in enumerate(CONTACTS):
+        bx += BADGE_GAP * s if i else 0
+        body += badge(slug, label, bw, bx, badge_y, s)
+        bx += bw * s
+        edges.append(bx)
+    write_crop(f"header-top{tag}.svg", 0, 0, w, row_top, body, HEADER_LABEL)
+    names = ["left"] + [c[0] for c in CONTACTS] + ["right"]
+    labels = ["Domy Yu"] + [c[1] for c in CONTACTS] + ["Domy Yu"]
+    edges.append(w)
+    for name, label, a, b in zip(names, labels, edges, edges[1:]):
+        write_crop(f"header-{name}{tag}.svg", a, row_top, b - a, h - row_top, body, label)
+    print(f"header{tag or '-desktop'} shares:", [round((b - a) / w * 100, 2) for a, b in zip(edges, edges[1:])])
 
 
 def header():
-    svg = header_svg(W, 240, 58, 52, 132, 68, [("Machines that see. Software that connects.", 176)], 25, 0, 210, 16)
-    (OUT / "assets/header.svg").write_text(svg, encoding="utf-8")
+    header_card("", W, 310, 58, 52, 132, 68, [("Machines that see. Software that connects.", 176)], 25, 0, 210, 16, 224, 238, 1.25)
 
 
 def header_mobile():
     lines = [("Machines that see.", 172), ("Software that connects.", 0)]
-    svg = header_svg(600, 290, 30, 40, 124, 76, lines, 29, 38, 258, 19)
-    (OUT / "assets/header-mobile.svg").write_text(svg, encoding="utf-8")
-
-
-def contact_badge(fname, label, icon, w, aria):
-    """A small dark pill for a contact link, drawn at 2x so it stays sharp."""
-    h = 32
-    svg = f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" width="{w * 2}" height="{h * 2}" role="img" aria-label="{aria}">
-{STYLE}
-<rect x=".5" y=".5" width="{w - 1}" height="{h - 1}" rx="{h / 2}" fill="{PANEL}" stroke="{LINE}"/>
-{icon}
-<text x="42" y="21" class="sans" font-size="14" font-weight="600" fill="{TEXT}">{label}</text>
-</svg>"""
-    (OUT / "assets" / fname).write_text(svg, encoding="utf-8")
-
-
-def contact_badges():
-    linkedin = (
-        f'<rect x="14" y="7" width="18" height="18" rx="3.5" fill="{TEXT}"/>'
-        f'<text x="23" y="21" text-anchor="middle" class="sans" font-size="13" font-weight="700" fill="{PANEL}">in</text>'
-    )
-    mail = (
-        f'<rect x="14" y="9" width="18" height="14" rx="2.5" fill="none" stroke="{TEXT}" stroke-width="1.8"/>'
-        f'<path d="M15.5 10.5L23 16.5L30.5 10.5" fill="none" stroke="{TEXT}" stroke-width="1.8" stroke-linejoin="round"/>'
-    )
-    contact_badge("contact-linkedin.svg", "LinkedIn", linkedin, 116, "LinkedIn")
-    youtube = (
-        f'<rect x="13" y="8" width="20" height="16" rx="4.5" fill="{TEXT}"/>'
-        f'<path d="M20.5 12.5V19.5L26.5 16Z" fill="{PANEL}"/>'
-    )
-    contact_badge("contact-youtube.svg", "YouTube", youtube, 112, "YouTube")
-    contact_badge("contact-email.svg", "Email", mail, 96, "Email")
+    header_card("-mobile", 600, 376, 30, 40, 124, 76, lines, 29, 38, 258, 19, 280, 296, 1.5)
 
 
 # ---------- insect-frass-vision ----------
@@ -1081,7 +1081,6 @@ def yoa_block():
 
 header()
 header_mobile()
-contact_badges()
 yoa_block()
 vision_block()
 balance_block()
