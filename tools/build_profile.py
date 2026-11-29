@@ -267,186 +267,34 @@ def mobile_block(fname, title, subtitle, lines, chips, panel, brackets, accent, 
         write_rail(f"timeline-{rail}-mobile.svg", mw, mh, 24, 72, accent, None, phase)
 
 
-# ---------- header: a holographic blueprint ----------
-HOLO = "#4fd6ff"       # the hologram's cyan
-BP_BG = "#06101d"      # blueprint navy
-BP_MINOR, BP_MAJOR = "#0d2338", "#15385a"
+# ---------- header: plain, in the cards' style ----------
+HEADER_LABEL = "Domy Yu: machines that see, software that connects."
 
 
-def bp_grid(w, h):
-    minor = "".join(f'<path d="M{x} 0V{h}"/>' for x in range(0, w, 20) if x % 100) + "".join(f'<path d="M0 {y}H{w}"/>' for y in range(0, h, 20) if y % 100)
-    major = "".join(f'<path d="M{x} 0V{h}"/>' for x in range(0, w, 100)) + "".join(f'<path d="M0 {y}H{w}"/>' for y in range(0, h, 100))
-    return f'<g stroke="{BP_MINOR}">{minor}</g><g stroke="{BP_MAJOR}">{major}</g>'
-
-
-def suit_hologram(ox, oy, s=1.0, labels=True):
-    """The header's story, 16 s: a suit of armor in exploded view comes together, then the Us
-    reactor in its chest lights up, the light runs out to the helmet, hands and feet, the plates
-    light up from the chest outward, and the arm with the MANS elbow waves.
-    Local coordinates: the origin is the reactor, front view, about 240 tall."""
-    dur = 16
-    nss = 'vector-effect="non-scaling-stroke"'
-    sp = lambda n: ";".join([".4 0 .2 1"] * n)
-    poly = lambda pts: "M" + " L".join(f"{x:g} {y:g}" for x, y in pts) + "Z"
-
-    def move(vals, times):
-        return (f'<animateTransform attributeName="transform" type="translate" dur="{dur}s" repeatCount="indefinite" '
-                f'calcMode="spline" keySplines="{sp(len(vals) - 1)}" keyTimes="{";".join(f"{t:g}" for t in times)}" values="{";".join(vals)}"/>')
-
-    def lit(at):  # a plate catching the light
-        return (anim("fill-opacity", dur, [0.04, 0.04, 0.3, 0.3, 0.04], [0, at, round(at + 0.03, 3), 0.92, 1])
-                + anim("stroke", dur, [HOLO, HOLO, "#d9f7ff", "#d9f7ff", HOLO], [0, at, round(at + 0.03, 3), 0.92, 1]))
-
-    def plate(pts, at):
-        return f'<path d="{poly(pts)}" {nss}>{lit(at)}</path>'
-
-    def part(content, dx, dy):  # apart in the exploded view, together from .34
-        return f'<g>{content}{move([f"{dx} {dy}", f"{dx} {dy}", "0 0", "0 0"], [0, 0.24, 0.34, 1])}</g>'
-
-    def run(d, at):  # energy running along a line
-        return (f'<path d="{d}" fill="none" stroke="#e6faff" stroke-width="2" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1" {nss}>'
-                + anim("stroke-dashoffset", dur, [1, 1, 0, 0, 1], [0, at, round(at + 0.06, 3), 0.92, 1])
-                + anim("opacity", dur, [0, 0, 1, 1, 0, 0], [0, at, round(at + 0.01, 3), 0.9, 0.93, 1]) + "</path>")
-
-    # ---- helmet: a dome with a visor band ----
-    visor = (f'<rect x="-12" y="-55" width="24" height="5" rx="2" fill="#e6faff" {nss}>'
-             + anim("fill-opacity", dur, [0.1, 0.1, 1, 1, 0.1], [0, 0.63, 0.66, 0.92, 1]) + "</rect>")
-    helmet = part(f'<path d="M-16 -40L-17 -54Q-17 -66 0 -66Q17 -66 17 -54L16 -40L9 -34H-9Z" {nss}>{lit(0.64)}</path>{visor}'
-                  + plate([(-6, -34), (6, -34), (6, -28), (-6, -28)], 0.62), 0, -18)
-
-    # ---- torso: chest plate around the reactor, abdomen, belt ----
-    seams = f'<path d="M-14 -6L-33 -10M14 -6L33 -10M0 16V28" fill="none" stroke-opacity=".5" {nss}/>'
-    chest = plate([(-30, -27), (30, -27), (35, -4), (25, 28), (-25, 28), (-35, -4)], 0.58) + seams
-    abdomen = part(plate([(-23, 31), (23, 31), (22, 42), (-22, 42)], 0.61) + plate([(-22, 45), (22, 45), (21, 55), (-21, 55)], 0.62), 0, 7)
-    belt = part(plate([(-25, 58), (25, 58), (22, 70), (-22, 70)], 0.64), 0, 11)
-
-    # ---- the Us reactor: the Us logo's magnet, dim until it comes online at .56 ----
-    cell = 0.85
-    logo = f'<g shape-rendering="crispEdges">{logo_pixels(-10 * cell, -11 * cell, cell, "RBKhg")}</g>'
-    reactor = (f'<circle r="16" fill="{BP_BG}" fill-opacity="1" {nss}/>'
-               f'<circle r="13" fill="none" stroke-width="2.5" stroke-dasharray="6 4" {nss}>'
-               f'<animateTransform attributeName="transform" type="rotate" dur="6s" repeatCount="indefinite" values="0;360"/></circle>'
-               f'<g fill-opacity="1" stroke="none" opacity=".3">{logo}'
-               + anim("opacity", dur, [0.3, 0.3, 1, 1, 0.3], [0, 0.56, 0.58, 0.92, 1])
-               + f'<animateTransform attributeName="transform" type="scale" dur="{dur}s" repeatCount="indefinite" values="1;1;1.35;1;1" keyTimes="0;0.56;0.58;0.6;1"/></g>')
-    halo = (f'<circle r="22" fill="#e6faff" fill-opacity=".6" stroke="none" opacity="0" filter="url(#namefx)">'
-            + anim("opacity", dur, [0, 0, 1, 1, 0, 0], [0, 0.56, 0.59, 0.92, 0.95, 1]) + "</circle>")
-    rings = "".join(
-        f'<circle r="16" fill="none" stroke="#e6faff" stroke-width="2" opacity="0" {nss}>'
-        + anim("r", dur, [16, 16, 110, 110], [0, a, round(a + 0.07, 3), 1])
-        + anim("opacity", dur, [0, 0, 0.9, 0, 0], [0, a, round(a + 0.005, 3), round(a + 0.07, 3), 1]) + "</circle>"
-        for a in (0.58, 0.65, 0.72)
+def header_svg(w, h, x, bar_y, name_y, name_size, lines, line_size, line_gap, focus_y, focus_size):
+    tagline = "".join(
+        f'<text x="{x}" y="{lines[0][1] + i * line_gap}" class="sans" font-size="{line_size}" fill="{MUTED}">{t}</text>'
+        for i, (t, _) in enumerate(lines)
     )
-
-    def side(sx):
-        X = lambda pts: [(sx * x, y) for x, y in pts]
-        pauldron = part(f'<ellipse cx="{sx * 42}" cy="-22" rx="14" ry="11" {nss}>{lit(0.61)}</ellipse>', sx * 16, -6)
-        elbow = (f'<circle cx="{sx * 51}" cy="30" r="7" fill="none" {nss}/><circle cx="{sx * 51}" cy="30" r="2.5" {nss}/>')
-        fore = plate(X([(46, 36), (56, 36), (60, 70), (52, 70)]), 0.67) + plate(X([(50, 73), (62, 73), (63, 86), (51, 86)]), 0.7) + run(f"M{sx * 51} 37L{sx * 57} 82", 0.66)
-        if sx > 0:  # this arm waves, bending at the MANS elbow
-            fore += (f'<animateTransform attributeName="transform" type="rotate" dur="{dur}s" repeatCount="indefinite" calcMode="spline" keySplines="{sp(7)}" '
-                     f'keyTimes="0;0.72;0.77;0.8;0.83;0.86;0.91;1" values="0 51 30;0 51 30;-140 51 30;-115 51 30;-145 51 30;-120 51 30;0 51 30;0 51 30"/>')
-        arm = part(plate(X([(36, -12), (50, -12), (55, 24), (45, 24)]), 0.64) + elbow + f"<g>{fore}</g>", sx * 28, 0)
-        leg = part(plate(X([(4, 72), (24, 72), (22, 110), (9, 110)]), 0.67)
-                   + f'<circle cx="{sx * 16}" cy="116" r="6" fill="none" {nss}/>'
-                   + plate(X([(9, 123), (23, 123), (22, 156), (11, 156)]), 0.7)
-                   + plate(X([(8, 160), (24, 160), (30, 170), (6, 170)]), 0.73), sx * 8, 10)
-        runs = run(f"M{sx * 12} -8L{sx * 42} -20L{sx * 51} 30", 0.6) + run(f"M{sx * 6} 18L{sx * 14} 64L{sx * 16} 116L{sx * 17} 166", 0.63)
-        return pauldron + arm + leg + runs
-
-    notes = ""
-    if labels:  # blueprint callouts on the exploded view, all on the left
-        def note(tx, ty, ly, text):
-            return (f'<path d="M{tx} {ty}L-106 {ly}H-118" fill="none" stroke-opacity=".7" {nss}/>'
-                    f'<text x="-124" y="{ly + 4}" text-anchor="end" class="mono" font-size="12" fill="{HOLO}" fill-opacity="1" stroke="none">{text}</text>')
-        notes = (f'<g opacity="0">'
-                 + note(-15, -72, -70, "helmet · visor") + note(-30, -18, -30, "chest · Us reactor")
-                 + note(-86, 30, 30, "arm · MANS elbow") + note(-26, 126, 120, "leg")
-                 + anim("opacity", dur, [0, 0, 1, 1, 0, 0], [0, 0.05, 0.07, 0.21, 0.23, 1]) + "</g>")
-
-    body = side(-1) + side(1) + abdomen + belt + chest + helmet + run("M0 -14V-50", 0.6) + reactor + rings + halo
-    return (f'<g transform="translate({ox} {oy}) scale({s})" fill="{HOLO}" fill-opacity=".04" stroke="{HOLO}" stroke-width="1.3" filter="url(#glow)">'
-            + f'<g>{body}{notes}' + anim("opacity", dur, [0, 1, 1, 0, 0], [0, 0.03, 0.93, 0.97, 1]) + "</g></g>")
-
-
-def suit_status(x, y):
-    """The story so far, bottom right: one line per act."""
-    dur = 16
-    acts = [("01 SUIT · exploded view", 0.0, 0.3), ("02 SUIT · assembly", 0.3, 0.55), ("03 US REACTOR · online", 0.55, 0.95)]
-    return "".join(
-        f'<text x="{x}" y="{y}" text-anchor="end" class="mono" font-size="13" fill="{HOLO}" opacity="0">{t}'
-        + anim("opacity", dur, [0, 0, 1, 1, 0, 0], [0, a, round(a + 0.01, 3), b, round(b + 0.01, 3), 1]) + "</text>"
-        for t, a, b in acts
-    )
-
-
-def bp_defs(w, h):
-    return f"""<defs>
-<linearGradient id="scan" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="{HOLO}" stop-opacity="0"/><stop offset="1" stop-color="{HOLO}" stop-opacity=".14"/></linearGradient>
-<filter id="glow" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="2.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
-<filter id="namefx" x="-10%" y="-30%" width="120%" height="160%"><feGaussianBlur stdDeviation="6"/></filter>
-<clipPath id="c"><rect width="{w}" height="{h}" rx="14"/></clipPath>
-</defs>"""
-
-
-def bp_frame(w, h, dur):
-    """Corner marks, a scan line that sweeps down the sheet, and the sheet's title block."""
-    c = 18
-    corners = "".join(
-        f'<path d="M{x + c * sx} {y}H{x}V{y + c * sy}" fill="none" stroke="{HOLO}" stroke-opacity=".7" stroke-width="2"/>'
-        for x, y, sx, sy in [(10, 10, 1, 1), (w - 10, 10, -1, 1), (10, h - 10, 1, -1), (w - 10, h - 10, -1, -1)]
-    )
-    scan = (
-        f'<rect x="0" y="-60" width="{w}" height="60" fill="url(#scan)">'
-        f'<animateTransform attributeName="transform" type="translate" dur="{dur}s" repeatCount="indefinite" values="0 0;0 {h + 60};0 {h + 60}" keyTimes="0;0.55;1"/></rect>'
-    )
-    return corners + scan
-
-
-def name_block(x, y, size):
-    # the name glows faintly, like light on a projection
-    return (
-        f'<text x="{x}" y="{y}" class="sans" font-size="{size}" font-weight="700" fill="{HOLO}" opacity=".45" letter-spacing="-1" filter="url(#namefx)">Domy Yu</text>'
-        f'<text x="{x}" y="{y}" class="sans" font-size="{size}" font-weight="700" fill="#f2fbff" letter-spacing="-1">Domy Yu</text>'
-    )
-
-
-def header_mobile():
-    mw, h, dur = 600, 300, 9
-    svg = f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {mw} {h}" width="{mw}" height="{h}" role="img" aria-label="Domy Yu: machines that see, software that connects.">
+    return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" width="{w}" height="{h}" role="img" aria-label="{HEADER_LABEL}">
 {STYLE}
-{bp_defs(mw, h)}
-<g clip-path="url(#c)">
-<rect width="{mw}" height="{h}" fill="{BP_BG}"/>
-{bp_grid(mw, h)}
-{suit_hologram(498, 84, 0.8, labels=False)}
-{bp_frame(mw, h, dur)}
-</g>
-{name_block(28, 108, 84)}
-<text x="30" y="166" class="sans" font-size="31" fill="{TEXT}">Machines that see.</text>
-<text x="30" y="206" class="sans" font-size="31" fill="{TEXT}">Software that connects.</text>
-<text x="30" y="258" class="mono" font-size="20" fill="{HOLO}">vision / automation / embedded / full-stack</text>
+<rect x=".5" y=".5" width="{w - 1}" height="{h - 1}" rx="14" fill="{BG}" stroke="{LINE}"/>
+<rect x="{x}" y="{bar_y}" width="52" height="5" rx="2.5" fill="{TEXT}"/>
+<text x="{x - 3}" y="{name_y}" class="sans" font-size="{name_size}" font-weight="700" fill="{TEXT}" letter-spacing="-1">Domy Yu</text>
+{tagline}
+<text x="{x}" y="{focus_y}" class="mono" font-size="{focus_size}" fill="{GREY}">vision / automation / embedded / full-stack</text>
 </svg>"""
-    (OUT / "assets/header-suit-mobile.svg").write_text(svg, encoding="utf-8")
 
 
 def header():
-    h, dur = 290, 9
-    svg = f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {h}" width="{W}" height="{h}" role="img" aria-label="Domy Yu: machines that see, software that connects.">
-{STYLE}
-{bp_defs(W, h)}
-<g clip-path="url(#c)">
-<rect width="{W}" height="{h}" fill="{BP_BG}"/>
-{bp_grid(W, h)}
-{suit_hologram(1010, 94, 0.92)}
-{suit_status(1176, 276)}
-{bp_frame(W, h, dur)}
-</g>
-{name_block(56, 140, 76)}
-<text x="58" y="186" class="sans" font-size="27" fill="{TEXT}">Machines that see. Software that connects.</text>
-<text x="58" y="224" class="mono" font-size="17" fill="{HOLO}">vision / automation / embedded / full-stack</text>
-</svg>"""
-    (OUT / "assets/header-suit.svg").write_text(svg, encoding="utf-8")
+    svg = header_svg(W, 240, 58, 52, 132, 68, [("Machines that see. Software that connects.", 176)], 25, 0, 210, 16)
+    (OUT / "assets/header.svg").write_text(svg, encoding="utf-8")
+
+
+def header_mobile():
+    lines = [("Machines that see.", 172), ("Software that connects.", 0)]
+    svg = header_svg(600, 290, 30, 40, 124, 76, lines, 29, 38, 258, 19)
+    (OUT / "assets/header-mobile.svg").write_text(svg, encoding="utf-8")
 
 
 # ---------- insect-frass-vision ----------
