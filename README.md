@@ -10,8 +10,6 @@
   <a href="mailto:zifangyu@outlook.com"><img src="assets/contact-email.svg" height="32" alt="Email: zifangyu@outlook.com" /></a>
 </p>
 
-I build systems that leave the screen and run on real machines, and products that help people feel less alone.
-
 ## Projects
 
 <div>
