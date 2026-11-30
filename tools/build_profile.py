@@ -290,45 +290,46 @@ def badge(slug, label, w, x, y, s):
     )
 
 
-def header_card(tag, w, h, x, bar_y, name_y, name_size, lines, line_size, line_gap, focus_y, focus_size, row_top, badge_x, badge_y, s):
-    """The header is cut like a card with a button: GitHub allows one link per image, so the
-    badge row is sliced into one linked image per badge. Each badge slice also takes the gap
-    before it. The row runs to the bottom of the card, since a short row would leave a gap.
-    On desktop the badges sit at the right and the row starts in the top margin, so no cut
-    runs through the text; the left slice holds all of it."""
-    tagline = "".join(
-        f'<text x="{x}" y="{lines[0][1] + i * line_gap}" class="sans" font-size="{line_size}" fill="{MUTED}">{t}</text>'
-        for i, (t, _) in enumerate(lines)
+def header_card(tag, w, h, text, rows, badge_x, badge_ys, s, bw=120):
+    """The header is cut into one row per contact badge, because GitHub allows one link per
+    image: each row is the text on its left, the linked badge, and the margin on its right.
+    The row edges fall in the blank space between lines of text, so no cut runs through a
+    glyph, and every row is tall enough not to leave a gap under it. The badges share one
+    width so the column lines up."""
+    body = f'<rect x=".5" y=".5" width="{w - 1}" height="{h - 1}" rx="14" fill="{BG}" stroke="{LINE}"/>' + text
+    for (slug, label, _), y in zip(CONTACTS, badge_ys):
+        body += badge(slug, label, bw, badge_x, y, s)
+    right = badge_x + bw * s
+    for (slug, label, _), top, bottom in zip(CONTACTS, rows, rows[1:]):
+        for name, a, b, aria in [
+            (f"{slug}-left", 0, badge_x, HEADER_LABEL),
+            (slug, badge_x, right, label),
+            (f"{slug}-right", right, w, "Domy Yu"),
+        ]:
+            write_crop(f"header-{name}{tag}.svg", a, top, b - a, bottom - top, body, aria)
+    print(f"header{tag or '-desktop'} shares:", [round(v / w * 100, 2) for v in (badge_x, bw * s, w - right)])
+
+
+def header_text(x, bar_y, name_y, name_size, lines, line_size, focus, focus_size):
+    out = (
+        f'<rect x="{x}" y="{bar_y}" width="52" height="5" rx="2.5" fill="{TEXT}"/>'
+        f'<text x="{x - 3}" y="{name_y}" class="sans" font-size="{name_size}" font-weight="700" fill="{TEXT}" letter-spacing="-1">Domy Yu</text>'
     )
-    body = f"""<rect x=".5" y=".5" width="{w - 1}" height="{h - 1}" rx="14" fill="{BG}" stroke="{LINE}"/>
-<rect x="{x}" y="{bar_y}" width="52" height="5" rx="2.5" fill="{TEXT}"/>
-<text x="{x - 3}" y="{name_y}" class="sans" font-size="{name_size}" font-weight="700" fill="{TEXT}" letter-spacing="-1">Domy Yu</text>
-{tagline}
-<text x="{x}" y="{focus_y}" class="mono" font-size="{focus_size}" fill="{GREY}">vision / automation / embedded / full-stack</text>"""
-    edges, bx = [0, badge_x], badge_x
-    for i, (slug, label, bw) in enumerate(CONTACTS):
-        bx += BADGE_GAP * s if i else 0
-        body += badge(slug, label, bw, bx, badge_y, s)
-        bx += bw * s
-        edges.append(bx)
-    write_crop(f"header-top{tag}.svg", 0, 0, w, row_top, body, HEADER_LABEL)
-    names = ["left"] + [c[0] for c in CONTACTS] + ["right"]
-    labels = ["Domy Yu"] + [c[1] for c in CONTACTS] + ["Domy Yu"]
-    edges.append(w)
-    for name, label, a, b in zip(names, labels, edges, edges[1:]):
-        write_crop(f"header-{name}{tag}.svg", a, row_top, b - a, h - row_top, body, label)
-    print(f"header{tag or '-desktop'} shares:", [round((b - a) / w * 100, 2) for a, b in zip(edges, edges[1:])])
+    out += "".join(f'<text x="{x}" y="{y}" class="sans" font-size="{line_size}" fill="{MUTED}">{t}</text>' for t, y in lines)
+    out += "".join(f'<text x="{x}" y="{y}" class="mono" font-size="{focus_size}" fill="{GREY}">{t}</text>' for t, y in focus)
+    return out
 
 
 def header():
-    s = 1.25
-    badges_w = sum(c[2] for c in CONTACTS) * s + BADGE_GAP * s * (len(CONTACTS) - 1)
-    header_card("", W, 240, 58, 52, 132, 68, [("Machines that see. Software that connects.", 176)], 25, 0, 210, 16, 64, W - 58 - badges_w, 113, s)
+    text = header_text(58, 44, 122, 68, [("Machines that see. Software that connects.", 178)], 25,
+                       [("vision / automation / embedded / full-stack", 226)], 16)
+    header_card("", W, 280, text, [0, 140, 200, 280], W - 58 - 150, [88, 150, 212], 1.25)
 
 
 def header_mobile():
-    lines = [("Machines that see.", 172), ("Software that connects.", 0)]
-    header_card("-mobile", 600, 376, 30, 40, 124, 76, lines, 29, 38, 258, 19, 280, 30, 296, 1.5)
+    text = header_text(30, 40, 122, 76, [("Machines that see.", 190), ("Software that connects.", 240)], 29,
+                       [("vision / automation /", 296), ("embedded / full-stack", 326)], 19)
+    header_card("-mobile", 600, 360, text, [0, 146, 210, 360], 402, [82, 148, 214], 1.4)
 
 
 # ---------- insect-frass-vision ----------
