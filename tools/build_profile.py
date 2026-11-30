@@ -297,7 +297,8 @@ def header_card(tag, w, h, text, rows, badge_x, badge_ys, s, bw=120):
     image: each row is the text on its left, the linked badge, and the margin on its right.
     The row edges fall in the blank space between lines of text, so no cut runs through a
     glyph, and every row is tall enough not to leave a gap under it. The badges share one
-    width so the column lines up."""
+    width so the column lines up. rows gives the cuts: a plain top strip, then the three badge
+    rows, then a plain bottom strip, so the margins above and below the badges are not links."""
     body = f'<rect x=".5" y=".5" width="{w - 1}" height="{h - 1}" rx="14" fill="{BG}" stroke="{LINE}"/>' + text
     for (slug, label, _), y in zip(CONTACTS, badge_ys):
         body += badge(slug, label, bw, badge_x, y, s)
@@ -309,9 +310,11 @@ def header_card(tag, w, h, text, rows, badge_x, badge_ys, s, bw=120):
     for old in (OUT / "assets").glob("header-*.svg"):
         if ("-mobile" in old.stem) == bool(tag) and not old.stem.endswith(rev):
             old.unlink()
+    write_crop(f"header-top{tag}-{rev}.svg", 0, 0, w, rows[0], body, HEADER_LABEL)
+    write_crop(f"header-bottom{tag}-{rev}.svg", 0, rows[-1], w, h - rows[-1], body, "Domy Yu")
     for (slug, label, _), top, bottom in zip(CONTACTS, rows, rows[1:]):
         for name, a, b, aria in [
-            (f"{slug}-left", 0, badge_x, HEADER_LABEL),
+            (f"{slug}-left", 0, badge_x, "Domy Yu"),
             (f"{slug}-badge", badge_x, right, label),
             (f"{slug}-right", right, w, "Domy Yu"),
         ]:
@@ -324,7 +327,7 @@ def update_readme_header(rev, mobile_rev):
     readme = OUT / "README.md"
     if not readme.exists():
         return
-    pattern = r"assets/header-([a-z]+-(?:left|badge|right))(-mobile)?(?:-[0-9a-f]{7})?\.svg"
+    pattern = r"assets/header-(top|bottom|[a-z]+-(?:left|badge|right))(-mobile)?(?:-[0-9a-f]{7})?\.svg"
     text = re.sub(pattern, lambda m: f"assets/header-{m[1]}{m[2] or ''}-{mobile_rev if m[2] else rev}.svg", readme.read_text(encoding="utf-8"))
     readme.write_text(text, encoding="utf-8")
 
@@ -346,13 +349,13 @@ def header():
                        [("UW-Madison · Class of 2030", 210)], 16)
     # Slice widths are exact percents (82.5 / 12.5 / 5): with rounded ones, the slices in a row
     # scale to slightly different heights and a hairline of page shows under the shorter one.
-    return header_card("", W, 276, text, [0, 133, 184, 276], W - 60 - 150, [80, 136, 192], 1.25)
+    return header_card("", W, 284, text, [58, 133, 184, 236], W - 60 - 150, [80, 136, 192], 1.25)
 
 
 def header_mobile():
     text = header_text(30, 40, 122, 76, [("Machines that see.", 190), ("Software that connects.", 240)], 29,
                        [("UW-Madison · Class of 2030", 296)], 19)
-    return header_card("-mobile", 600, 330, text, [0, 146, 210, 330], 402, [82, 148, 214], 1.4)
+    return header_card("-mobile", 600, 330, text, [60, 146, 210, 266], 402, [82, 148, 214], 1.4)
 
 
 # ---------- insect-frass-vision ----------
