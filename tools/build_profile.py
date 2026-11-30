@@ -1,6 +1,8 @@
 """Generates the header and one animated overview block per project."""
+import hashlib
 import math
 import random
+import re
 import sys
 from pathlib import Path
 
@@ -300,14 +302,31 @@ def header_card(tag, w, h, text, rows, badge_x, badge_ys, s, bw=120):
     for (slug, label, _), y in zip(CONTACTS, badge_ys):
         body += badge(slug, label, bw, badge_x, y, s)
     right = badge_x + bw * s
+    # GitHub caches README images by URL for several minutes, so each slice's file name ends
+    # in a hash of the drawing: a changed header gets new URLs and shows up as soon as it is
+    # pushed. update_readme_header() then points README.md at the new names.
+    rev = hashlib.sha1(f"{w} {h} {rows} {badge_x} {badge_ys} {s} {bw} {body}".encode()).hexdigest()[:7]
+    for old in (OUT / "assets").glob("header-*.svg"):
+        if ("-mobile" in old.stem) == bool(tag) and not old.stem.endswith(rev):
+            old.unlink()
     for (slug, label, _), top, bottom in zip(CONTACTS, rows, rows[1:]):
         for name, a, b, aria in [
             (f"{slug}-left", 0, badge_x, HEADER_LABEL),
-            (f"{slug}-badge", badge_x, right, label),  # renamed: GitHub caches images by URL
+            (f"{slug}-badge", badge_x, right, label),
             (f"{slug}-right", right, w, "Domy Yu"),
         ]:
-            write_crop(f"header-{name}{tag}.svg", a, top, b - a, bottom - top, body, aria)
+            write_crop(f"header-{name}{tag}-{rev}.svg", a, top, b - a, bottom - top, body, aria)
     print(f"header{tag or '-desktop'} shares:", [round(v / w * 100, 2) for v in (badge_x, bw * s, w - right)])
+    return rev
+
+
+def update_readme_header(rev, mobile_rev):
+    readme = OUT / "README.md"
+    if not readme.exists():
+        return
+    pattern = r"assets/header-([a-z]+-(?:left|badge|right))(-mobile)?(?:-[0-9a-f]{7})?\.svg"
+    text = re.sub(pattern, lambda m: f"assets/header-{m[1]}{m[2] or ''}-{mobile_rev if m[2] else rev}.svg", readme.read_text(encoding="utf-8"))
+    readme.write_text(text, encoding="utf-8")
 
 
 def header_text(x, bar_y, name_y, name_size, lines, line_size, focus, focus_size):
@@ -323,13 +342,13 @@ def header_text(x, bar_y, name_y, name_size, lines, line_size, focus, focus_size
 def header():
     text = header_text(58, 44, 122, 68, [("Machines that see. Software that connects.", 178)], 25,
                        [("UW-Madison · Class of 2030 · hello world since 2008", 226)], 16)
-    header_card("", W, 280, text, [0, 140, 200, 280], W - 58 - 150, [88, 150, 212], 1.25)
+    return header_card("", W, 280, text, [0, 140, 200, 280], W - 58 - 150, [88, 150, 212], 1.25)
 
 
 def header_mobile():
     text = header_text(30, 40, 122, 76, [("Machines that see.", 190), ("Software that connects.", 240)], 29,
                        [("UW-Madison · Class of 2030", 296), ("hello world since 2008", 326)], 19)
-    header_card("-mobile", 600, 360, text, [0, 146, 210, 360], 402, [82, 148, 214], 1.4)
+    return header_card("-mobile", 600, 360, text, [0, 146, 210, 360], 402, [82, 148, 214], 1.4)
 
 
 # ---------- insect-frass-vision ----------
@@ -1084,8 +1103,7 @@ def yoa_block():
     )
 
 
-header()
-header_mobile()
+update_readme_header(header(), header_mobile())
 yoa_block()
 vision_block()
 balance_block()
