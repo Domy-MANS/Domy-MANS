@@ -341,14 +341,14 @@ def header_text(x, bar_y, name_y, name_size, lines, line_size, focus, focus_size
 
 def header():
     text = header_text(58, 44, 122, 68, [("Machines that see. Software that connects.", 178)], 25,
-                       [("UW-Madison · Class of 2030 · hello world since 2008", 226)], 16)
+                       [("UW-Madison · Class of 2030", 226)], 16)
     return header_card("", W, 280, text, [0, 140, 200, 280], W - 58 - 150, [88, 150, 212], 1.25)
 
 
 def header_mobile():
     text = header_text(30, 40, 122, 76, [("Machines that see.", 190), ("Software that connects.", 240)], 29,
-                       [("UW-Madison · Class of 2030", 296), ("hello world since 2008", 326)], 19)
-    return header_card("-mobile", 600, 360, text, [0, 146, 210, 360], 402, [82, 148, 214], 1.4)
+                       [("UW-Madison · Class of 2030", 296)], 19)
+    return header_card("-mobile", 600, 330, text, [0, 146, 210, 330], 402, [82, 148, 214], 1.4)
 
 
 # ---------- insect-frass-vision ----------
