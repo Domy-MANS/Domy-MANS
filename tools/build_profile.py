@@ -331,8 +331,8 @@ def update_readme_header(rev, mobile_rev):
 
 def header_text(x, bar_y, name_y, name_size, lines, line_size, focus, focus_size):
     out = (
-        f'<rect x="{x}" y="{bar_y}" width="52" height="5" rx="2.5" fill="{TEXT}"/>'
-        f'<text x="{x - 3}" y="{name_y}" class="sans" font-size="{name_size}" font-weight="700" fill="{TEXT}" letter-spacing="-1">Domy Yu</text>'
+        (f'<rect x="{x}" y="{bar_y}" width="52" height="5" rx="2.5" fill="{TEXT}"/>' if bar_y else "")
+        + f'<text x="{x - 3}" y="{name_y}" class="sans" font-size="{name_size}" font-weight="700" fill="{TEXT}" letter-spacing="-1">Domy Yu</text>'
     )
     out += "".join(f'<text x="{x}" y="{y}" class="sans" font-size="{line_size}" fill="{MUTED}">{t}</text>' for t, y in lines)
     out += "".join(f'<text x="{x}" y="{y}" class="mono" font-size="{focus_size}" fill="{GREY}">{t}</text>' for t, y in focus)
@@ -340,9 +340,11 @@ def header_text(x, bar_y, name_y, name_size, lines, line_size, focus, focus_size
 
 
 def header():
-    text = header_text(58, 44, 122, 68, [("Machines that see. Software that connects.", 178)], 25,
-                       [("UW-Madison · Class of 2030", 226)], 16)
-    return header_card("", W, 280, text, [0, 140, 200, 280], W - 58 - 150, [88, 150, 212], 1.25)
+    # The badge column is centered on the card and each line of text sits level with a badge.
+    # The cuts between rows must clear both, which leaves no room for the accent bar here.
+    text = header_text(58, None, 92, 62, [("Machines that see. Software that connects.", 140)], 25,
+                       [("UW-Madison · Class of 2030", 196)], 16)
+    return header_card("", W, 260, text, [0, 108, 162, 260], W - 58 - 150, [46, 110, 174], 1.25)
 
 
 def header_mobile():
