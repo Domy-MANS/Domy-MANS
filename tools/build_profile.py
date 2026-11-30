@@ -303,7 +303,7 @@ def header_card(tag, w, h, text, rows, badge_x, badge_ys, s, bw=120):
     for (slug, label, _), top, bottom in zip(CONTACTS, rows, rows[1:]):
         for name, a, b, aria in [
             (f"{slug}-left", 0, badge_x, HEADER_LABEL),
-            (slug, badge_x, right, label),
+            (f"{slug}-badge", badge_x, right, label),  # renamed: GitHub caches images by URL
             (f"{slug}-right", right, w, "Domy Yu"),
         ]:
             write_crop(f"header-{name}{tag}.svg", a, top, b - a, bottom - top, body, aria)
