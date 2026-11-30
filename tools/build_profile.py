@@ -342,9 +342,11 @@ def header_text(x, bar_y, name_y, name_size, lines, line_size, focus, focus_size
 def header():
     # The badge column is centered on the card and each line of text sits level with a badge.
     # The cuts between rows must clear both, which leaves no room for the accent bar here.
-    text = header_text(58, None, 92, 62, [("Machines that see. Software that connects.", 140)], 25,
-                       [("UW-Madison · Class of 2030", 196)], 16)
-    return header_card("", W, 260, text, [0, 108, 162, 260], W - 58 - 150, [46, 110, 174], 1.25)
+    text = header_text(58, 44, 116, 68, [("Machines that see. Software that connects.", 166)], 25,
+                       [("UW-Madison · Class of 2030", 210)], 16)
+    # Slice widths are exact percents (82.5 / 12.5 / 5): with rounded ones, the slices in a row
+    # scale to slightly different heights and a hairline of page shows under the shorter one.
+    return header_card("", W, 276, text, [0, 133, 184, 276], W - 60 - 150, [80, 136, 192], 1.25)
 
 
 def header_mobile():
